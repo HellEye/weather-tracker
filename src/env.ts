@@ -3,7 +3,9 @@ import { z } from 'zod'
 
 export const env = createEnv({
   server: {
-    SERVER_URL: z.string().url().optional(),
+    SERVER_URL: z.url().optional(),
+    DATABASE_URL: z.string().min(1),
+    WEATHER_SERVICE_URL: z.url(),
   },
 
   /**

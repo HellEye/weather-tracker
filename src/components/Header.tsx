@@ -1,5 +1,6 @@
 import { Link } from '@tanstack/react-router'
-
+import { authClient } from '../lib/auth'
+import { sessionQueryParams, useLogout } from '../lib/auth-hooks'
 import { useState } from 'react'
 import {
   ChevronDown,
@@ -11,33 +12,85 @@ import {
   SquareFunction,
   StickyNote,
   X,
+  LogOut,
+  User,
 } from 'lucide-react'
+import { Button } from './ui/button'
+import { ThemeToggle } from './ThemeToggle'
+import { useQuery, useSuspenseQuery } from '@tanstack/react-query'
+
+const UserMenu = () => {
+  const { data: session } = useSuspenseQuery(sessionQueryParams())
+  return (
+    <div className="flex items-center gap-2">
+      <User size={16} />
+      <span className="text-sm">
+        {session?.user.name || session?.user.email}
+      </span>
+    </div>
+  )
+}
 
 export default function Header() {
   const [isOpen, setIsOpen] = useState(false)
   const [groupedExpanded, setGroupedExpanded] = useState<
     Record<string, boolean>
   >({})
+  const { data: session } = useSuspenseQuery(sessionQueryParams())
+  // const { data: session, isPending } = authClient.useSession()
+  const logoutMutation = useLogout()
 
   return (
     <>
-      <header className="p-4 flex items-center bg-gray-800 text-white shadow-lg">
-        <button
-          onClick={() => setIsOpen(true)}
-          className="p-2 hover:bg-gray-700 rounded-lg transition-colors"
-          aria-label="Open menu"
-        >
-          <Menu size={24} />
-        </button>
-        <h1 className="ml-4 text-xl font-semibold">
-          <Link to="/">
-            <img
-              src="/tanstack-word-logo-white.svg"
-              alt="TanStack Logo"
-              className="h-10"
-            />
-          </Link>
-        </h1>
+      <header className="p-4 flex items-center justify-between bg-gray-800 text-white shadow-lg">
+        <div className="flex items-center">
+          <button
+            onClick={() => setIsOpen(true)}
+            className="p-2 hover:bg-gray-700 rounded-lg transition-colors"
+            aria-label="Open menu"
+          >
+            <Menu size={24} />
+          </button>
+          <h1 className="ml-4 text-xl font-semibold">
+            <Link to="/">Weather Tracker</Link>
+          </h1>
+        </div>
+
+        <div className="flex items-center gap-4">
+          <ThemeToggle />
+          {session?.user ? (
+            <div className="flex items-center gap-2">
+              <UserMenu />
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={() => logoutMutation.mutate()}
+                disabled={logoutMutation.isPending}
+                className="text-white hover:bg-gray-700"
+              >
+                <LogOut size={16} />
+                {logoutMutation.isPending ? 'Signing Out...' : 'Sign Out'}
+              </Button>
+            </div>
+          ) : (
+            <div className="flex items-center gap-2">
+              <Link to="/auth/login">
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  className="text-white hover:bg-gray-700"
+                >
+                  Sign In
+                </Button>
+              </Link>
+              <Link to="/auth/register">
+                <Button variant="outline" size="sm">
+                  Sign Up
+                </Button>
+              </Link>
+            </div>
+          )}
+        </div>
       </header>
 
       <aside
