@@ -21,7 +21,7 @@ interface BaseFormFieldProps {
     state: {
       meta: {
         isTouched: boolean
-        errors: any[]
+        errors: Array<any>
       }
       value: any
     }
@@ -33,7 +33,7 @@ interface BaseFormFieldProps {
 }
 
 interface InputFormFieldProps extends BaseFormFieldProps {
-  type?: 'input' | 'password' | 'email'
+  type?: 'input' | 'password' | 'email' | 'number'
   placeholder?: string
   items?: never
 }
@@ -59,9 +59,21 @@ export function FormField({
   // Convert errors to strings and filter out undefined values
   const errorMessages = field.state.meta.errors
     .filter((error) => error != null)
-    .map((error) => ({ message: String(error) }))
+    .map((error) => {
+      if (typeof error === 'object' && 'message' in error) {
+        return {
+          message: String(error.message),
+        }
+      }
+      return {
+        message: typeof error === 'string' ? error : String(error),
+      }
+    })
   const isInvalid = field.state.meta.isTouched && errorMessages.length > 0
-
+  const getResult = (value: string) => {
+    if (type === 'number') return parseFloat(value)
+    return value
+  }
   return (
     <Field orientation="vertical" data-invalid={isInvalid}>
       <FieldContent>
@@ -98,7 +110,9 @@ export function FormField({
           type={type === 'input' ? 'text' : type}
           value={field.state.value}
           onBlur={field.handleBlur}
-          onChange={(e) => field.handleChange(e.target.value)}
+          onChange={(e) => {
+            field.handleChange(getResult(e.target.value))
+          }}
           aria-invalid={isInvalid}
           placeholder={placeholder}
           autoComplete="off"

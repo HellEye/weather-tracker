@@ -17,7 +17,7 @@ export function setCookie(name: string, value: string, days = 365) {
 
 // Server-side cookie parsing utility
 export function parseCookieHeader(
-  cookieHeader: string | null,
+  cookieHeader: string | null | undefined,
 ): Record<string, string> {
   if (!cookieHeader) return {}
 

@@ -1,11 +1,18 @@
 import { createServerFn, json } from '@tanstack/react-start'
 import z from 'zod'
+import {
+  getRequestHeader,
+  getRequestHeaders,
+} from '@tanstack/react-start/server'
 import { prismaError } from '../lib/db'
-import { isAuthed } from './middleware/authenticated'
+import { parseCookieHeader } from '../lib/cookies'
+import { isAuthed, withProfile } from './middleware/authenticated'
 
 const createProfileSchema = z.object({
   userId: z.string().min(1),
   name: z.string().min(1).max(100),
+  latitude: z.number().min(-90).max(90),
+  longitude: z.number().min(-180).max(180),
 })
 export const createProfile = createServerFn({ method: 'POST' })
   .inputValidator(createProfileSchema)
@@ -15,6 +22,8 @@ export const createProfile = createServerFn({ method: 'POST' })
       data: {
         userId: context.session.user.id,
         name: data.name,
+        latitude: data.latitude,
+        longitude: data.longitude,
       },
     })
     return json(newProfile, { status: 201 })
@@ -23,6 +32,8 @@ export const createProfile = createServerFn({ method: 'POST' })
 const editProfileSchema = z.object({
   name: z.string().min(1).max(100),
   id: z.number().min(1),
+  latitude: z.number().min(-90).max(90),
+  longitude: z.number().min(-180).max(180),
 })
 export const editProfile = createServerFn({ method: 'POST' })
   .inputValidator(editProfileSchema)
@@ -33,6 +44,8 @@ export const editProfile = createServerFn({ method: 'POST' })
         where: { id: data.id },
         data: {
           name: data.name,
+          latitude: data.latitude,
+          longitude: data.longitude,
         },
       })
       .catch(prismaError('Profile'))
@@ -62,4 +75,10 @@ export const getProfiles = createServerFn({ method: 'GET' })
       orderBy: { name: 'asc' },
     })
     return profiles
+  })
+
+export const getCurrentProfile = createServerFn({ method: 'GET' })
+  .middleware([withProfile])
+  .handler(async ({ context }) => {
+    return context.profile
   })

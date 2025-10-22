@@ -14,4 +14,18 @@ export const auth = betterAuth({
     expiresIn: 60 * 60 * 24 * 7, // 7 days
     updateAge: 60 * 60 * 24, // 1 day
   },
+  databaseHooks: {
+    user: {
+      create: {
+        after: async (user) => {
+          await prisma.profile.create({
+            data: {
+              name: user.name || 'New Profile',
+              userId: user.id,
+            },
+          })
+        },
+      },
+    },
+  },
 })

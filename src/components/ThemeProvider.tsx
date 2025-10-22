@@ -1,12 +1,8 @@
-import { createContext, useContext, useEffect, useState } from 'react'
-import { getCookie, parseCookieHeader, setCookie } from '@/lib/cookies'
-import {
-  createClientOnlyFn,
-  createIsomorphicFn,
-  createServerFn,
-  createServerOnlyFn,
-} from '@tanstack/react-start'
+import { createIsomorphicFn } from '@tanstack/react-start'
 import { getRequest } from '@tanstack/react-start/server'
+import { createContext, useContext, useState } from 'react'
+import { THEME_COOKIE_NAME } from '../lib/constants/cookies'
+import { getCookie, parseCookieHeader, setCookie } from '@/lib/cookies'
 
 type Theme = 'light' | 'dark'
 
@@ -18,24 +14,27 @@ interface ThemeContextType {
 const ThemeContext = createContext<ThemeContextType | undefined>(undefined)
 
 // Theme-specific constants
-const THEME_COOKIE_NAME = 'theme'
 
-export const getClientTheme = createClientOnlyFn((): Theme => {
-  const cookieTheme = getCookie(THEME_COOKIE_NAME) as Theme | null
-  if (cookieTheme === 'light' || cookieTheme === 'dark') {
-    return cookieTheme
-  }
+export const getClientTheme = createIsomorphicFn()
+  .server((): Theme => {
+    return 'light'
+  })
+  .client((): Theme => {
+    const cookieTheme = getCookie(THEME_COOKIE_NAME) as Theme | null
+    if (cookieTheme === 'light' || cookieTheme === 'dark') {
+      return cookieTheme
+    }
 
-  // Fallback to system preference if no cookie
-  if (typeof window !== 'undefined') {
-    const systemPrefersDark = window.matchMedia(
-      '(prefers-color-scheme: dark)',
-    ).matches
-    return systemPrefersDark ? 'dark' : 'light'
-  }
+    // Fallback to system preference if no cookie
+    if (typeof window !== 'undefined') {
+      const systemPrefersDark = window.matchMedia(
+        '(prefers-color-scheme: dark)',
+      ).matches
+      return systemPrefersDark ? 'dark' : 'light'
+    }
 
-  return 'light'
-})
+    return 'light'
+  })
 export const getServerTheme = createIsomorphicFn()
   .client(getClientTheme)
   .server((): Theme | undefined => {

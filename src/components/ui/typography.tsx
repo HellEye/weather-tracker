@@ -1,4 +1,5 @@
-import { cva, type VariantProps } from 'class-variance-authority'
+import { cva, cx } from 'class-variance-authority'
+import type { VariantProps } from 'class-variance-authority'
 
 const typographyStyles = cva('', {
   variants: {
@@ -9,6 +10,7 @@ const typographyStyles = cva('', {
       h4: 'text-xl font-medium text-foreground',
       base: 'text-base text-muted-foreground',
       lg: 'text-lg text-muted-foreground',
+      sm: 'text-sm text-muted-foreground',
     },
   },
   defaultVariants: {
@@ -31,6 +33,8 @@ export const Typography = ({
   className?: string
   children: React.ReactNode
 }) => {
-  const Tag = !!tag ? tag : isHeading(type) ? type : 'p'
-  return <Tag className={typographyStyles({ type, className })}>{children}</Tag>
+  const Tag = tag ? tag : isHeading(type) ? type : 'p'
+  return (
+    <Tag className={cx(typographyStyles({ type }), className)}>{children}</Tag>
+  )
 }

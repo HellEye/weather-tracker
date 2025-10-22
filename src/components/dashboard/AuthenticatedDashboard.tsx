@@ -1,6 +1,9 @@
+import { useSuspenseQuery } from '@tanstack/react-query'
 import { User } from 'lucide-react'
+import { weatherForecastQuery } from '../../query/weather'
 import { Button } from '../ui/button'
 import { Typography } from '../ui/typography'
+import { WeatherPlot } from '../plot/WeatherPlot'
 
 interface AuthenticatedDashboardProps {
   user: {
@@ -10,8 +13,10 @@ interface AuthenticatedDashboardProps {
 }
 
 export function AuthenticatedDashboard({ user }: AuthenticatedDashboardProps) {
+  const weather = useSuspenseQuery(weatherForecastQuery())
+
   return (
-    <div className="max-w-4xl mx-auto px-6 py-12">
+    <div className="max-w-6xl mx-auto px-6 py-12">
       <div className="text-center mb-12">
         <div className="flex items-center justify-center gap-2 mb-4">
           <User className="w-8 h-8 text-blue-500" />
@@ -44,11 +49,8 @@ export function AuthenticatedDashboard({ user }: AuthenticatedDashboardProps) {
         </div>
       </div>
 
-      <div className="mt-12 p-6 bg-muted rounded-lg">
-        <h3 className="text-lg font-semibold mb-4">Recent Activity</h3>
-        <p className="text-muted-foreground">
-          No entries yet. Start by logging your first mood and weather entry!
-        </p>
+      <div className="mt-12 p-6 ">
+        <WeatherPlot />
       </div>
     </div>
   )

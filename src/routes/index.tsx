@@ -1,8 +1,8 @@
 import { createFileRoute, useRouteContext } from '@tanstack/react-router'
+import { useQuery, useSuspenseQuery } from '@tanstack/react-query'
 import { authClient } from '../lib/auth'
 import { AuthenticatedDashboard } from '../components/dashboard/AuthenticatedDashboard'
 import { UnauthenticatedLanding } from '../components/dashboard/UnauthenticatedLanding'
-import { useQuery, useSuspenseQuery } from '@tanstack/react-query'
 import { sessionQueryParams } from '../lib/auth-hooks'
 
 export const Route = createFileRoute('/')({

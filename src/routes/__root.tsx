@@ -1,20 +1,20 @@
 import { TanStackDevtools } from '@tanstack/react-devtools'
 import {
-  createRootRouteWithContext,
   HeadContent,
   Scripts,
+  createRootRouteWithContext,
 } from '@tanstack/react-router'
 import { TanStackRouterDevtoolsPanel } from '@tanstack/react-router-devtools'
+import { Suspense } from 'react'
 import Header from '../components/Header'
-import { getServerTheme, ThemeProvider } from '../components/ThemeProvider'
+import { ThemeProvider, getServerTheme } from '../components/ThemeProvider'
 import TanStackQueryDevtools from '../integrations/tanstack-query/devtools'
 
 import appCss from '../styles.css?url'
 
+import { getAuthSession } from '../lib/auth'
+import { Toaster } from '../components/ui/sonner'
 import type { QueryClient } from '@tanstack/react-query'
-import { authClient, getAuthSession } from '../lib/auth'
-import { authKeys, sessionQueryParams } from '../lib/auth-hooks'
-import { Suspense } from 'react'
 
 interface MyRouterContext {
   queryClient: QueryClient
@@ -31,7 +31,7 @@ export const Route = createRootRouteWithContext<MyRouterContext>()({
         content: 'width=device-width, initial-scale=1',
       },
       {
-        title: 'TanStack Start Starter',
+        title: 'Weather App',
       },
     ],
     links: [
@@ -41,7 +41,7 @@ export const Route = createRootRouteWithContext<MyRouterContext>()({
       },
     ],
   }),
-  beforeLoad: async ({ context }) => {
+  beforeLoad: async () => {
     const theme = getServerTheme()
     const session = await getAuthSession()
     return {
@@ -71,6 +71,7 @@ function RootDocument({ children }: { children: React.ReactNode }) {
           >
             {children}
           </Suspense>
+          <Toaster />
           <TanStackDevtools
             config={{
               position: 'bottom-right',

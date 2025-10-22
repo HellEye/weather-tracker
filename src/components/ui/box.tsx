@@ -1,4 +1,5 @@
-import { cva, type VariantProps } from 'class-variance-authority'
+import { cva } from 'class-variance-authority'
+import type { VariantProps } from 'class-variance-authority'
 
 const boxStyles = cva('', {
   variants: {
@@ -7,21 +8,31 @@ const boxStyles = cva('', {
       outlined: 'p-6 border rounded-lg',
       muted: 'p-6 bg-muted rounded-lg',
     },
+    size: {
+      sm: 'w-full max-w-md',
+      md: 'w-full max-w-xl',
+      lg: 'w-full max-w-4xl',
+      xl: 'w-full max-w-6xl',
+      full: 'w-full',
+    },
   },
   defaultVariants: {
     variant: 'default',
+    size: 'full',
   },
 })
 
 type Variants = VariantProps<typeof boxStyles>
 export const Box = ({
   variant,
+  size,
   children,
   className,
 }: {
-  variant?: Variants['variant']
   children: React.ReactNode
   className?: string
-}) => {
-  return <div className={boxStyles({ variant, className })}>{children}</div>
+} & Variants) => {
+  return (
+    <div className={boxStyles({ variant, size, className })}>{children}</div>
+  )
 }

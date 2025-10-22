@@ -1,11 +1,11 @@
-import { createFileRoute } from '@tanstack/react-router'
+import { Link, createFileRoute  } from '@tanstack/react-router'
 import { useForm } from '@tanstack/react-form'
 import { z } from 'zod'
 import { FieldGroup } from '../../components/ui/field'
 import { FormField } from '../../components/ui/form-field'
 import { Button } from '../../components/ui/button'
-import { Link } from '@tanstack/react-router'
 import { useLogin } from '../../lib/auth-hooks'
+
 export const Route = createFileRoute('/auth/login')({
   component: Login,
 })

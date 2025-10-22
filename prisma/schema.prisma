@@ -80,6 +80,8 @@ model Profile {
   userId        String
   user          User        @relation(fields: [userId], references: [id], onDelete: Cascade)
   entries       MoodEntry[]
+  latitude      Float
+  longitude     Float
   lastFetchedAt DateTime    @default(now())
   createdAt     DateTime    @default(now())
   updatedAt     DateTime    @default(now()) @updatedAt

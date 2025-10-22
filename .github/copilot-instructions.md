@@ -7,7 +7,7 @@ This is a **weather-mood tracker** application that correlates user mood/feeling
 ## Architecture & Tech Stack
 
 - **Framework**: TanStack Start with Vite (file-based routing in `src/routes/`)
-- **Database**: PostgreSQL with Prisma ORM (`schema.prisma`)
+- **Database**: PostgreSQL with Prisma ORM (`prisma/schema.prisma`)
 - **Auth**: Better Auth with Prisma adapter (`auth.ts`)
 - **UI**: Shadcn/ui components with Tailwind CSS (New York style)
 - **State**: TanStack Query for server state, integrated with SSR
